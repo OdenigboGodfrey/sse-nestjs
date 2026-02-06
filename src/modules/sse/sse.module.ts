@@ -3,6 +3,7 @@ import { SseController } from './sse.controller';
 import { SseService } from './sse.service';
 
 @Module({
+  imports: [],
   controllers: [SseController],
   providers: [SseService],
 })

@@ -3,8 +3,11 @@ import { IsNotEmpty, IsString } from 'class-validator';
 
 export class EmitToUserPayload {
   @ApiProperty()
-  @IsNotEmpty({ message: 'User Id is required' })
-  userId: string;
+  @IsNotEmpty({ message: 'Email is required' })
+  email: string;
+  @ApiProperty()
+  @IsNotEmpty({ message: 'Company Id is required' })
+  companyId: string;
   @ApiProperty()
   @IsNotEmpty({ message: 'Payload is required' })
   payload: any;

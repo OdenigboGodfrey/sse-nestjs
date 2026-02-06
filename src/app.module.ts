@@ -17,7 +17,6 @@ import { redisStore } from 'cache-manager-redis-yet';
     }),
     CacheModule.registerAsync({
       isGlobal: true,
-      // global: true,
       useFactory: async () => ({
         ttl: (process.env.REDIS_CACHE_TTL as any as number) * 60 || undefined,
         store: await redisStore({

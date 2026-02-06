@@ -1,5 +1,5 @@
 import { Body, Controller, Post, Req, Sse, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { delay, finalize, map, merge, Observable, of } from 'rxjs';
 import { SseJwtGuard } from '../auth/sse.guard';
 import { Request } from 'express';
@@ -17,9 +17,6 @@ import { ResponseDTO } from './../../shared/dto/response.dto';
 export class SseController {
   constructor(private readonly service: SseService) {}
 
-  @ApiOperation({
-    description: 'connect sse',
-  })
   @UseGuards(SseJwtGuard)
   @Sse('connect')
   connect(@Req() req: Request): Observable<MessageEvent> {
@@ -54,7 +51,12 @@ export class SseController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   pushToUser(@Body() body: EmitToUserPayload) {
-    this.service.emitToUser(body.userId, body.payload, body.event);
+    this.service.emitToUser(
+      body.companyId,
+      body.email,
+      body.payload,
+      body.event,
+    );
     return new ResponseDTO({
       status: true,
       code: 200,
