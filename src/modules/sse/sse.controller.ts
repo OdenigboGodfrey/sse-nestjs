@@ -1,6 +1,6 @@
 import { Body, Controller, Post, Req, Sse, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { delay, map, merge, Observable, of } from 'rxjs';
+import { delay, finalize, map, merge, Observable, of } from 'rxjs';
 import { SseJwtGuard } from '../auth/sse.guard';
 import { Request } from 'express';
 import { SseService } from './sse.service';
@@ -32,7 +32,7 @@ export class SseController {
       type: 'connected',
     }).pipe(delay(200));
 
-    // Service events
+    // Subscribe to updates
     const eventUpdates = this.service.connect(companyId, userId).pipe(
       map(
         (payload): MessageEvent => ({
@@ -42,7 +42,12 @@ export class SseController {
       ),
     );
 
-    return merge(initialEvent, eventUpdates);
+    return merge(initialEvent, eventUpdates).pipe(
+      finalize(() => {
+        // Disconnect on close
+        this.service.disconnectCompany(companyId, userId);
+      }),
+    );
   }
 
   @Post('push-to-user')
